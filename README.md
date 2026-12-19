@@ -1,22 +1,7 @@
 # Ticket Triage AI
 
-Automatic ticket classification, prioritization and routing: every request lands with the right team at the right priority.
+Public guide: https://ziontechgroup.com/ticket-triage-ai/
 
-- 🌐 Live app: https://ziontechgroup.com/ticket-triage-ai/
-- 🏠 Homepage: https://ziontechgroup.com/
-- 💼 Plans & pricing: https://ziontechgroup.com/en/plans/
-- 🔎 Free AI Discovery: https://ziontechgroup.com/discovery/
-- 🛠️ All tools: https://ziontechgroup.com/tools/
-- 🗂️ App Network hub: https://ziontechgroup.com/zion-app-network/ · https://github.com/Zion-support/zion-app-network
+This site is a read-only field ticket triage guide with a fictional example. It neither creates tickets nor handles ticket data or starts an SLA. Related tools and the existing plans and Discovery destinations are retained as links. The English root remains the default. Localized files use `index-pt-br.html`, `index-es.html`, `index-fr.html` and `index-de.html`.
 
-## Related apps
-- [support-copilot-ai](https://github.com/Zion-support/support-copilot-ai) — agent assist
-- [cs-escalation-radar](https://github.com/Zion-support/cs-escalation-radar) — escalation risk
-- [zion-ai-ticket-sentinel](https://github.com/Zion-support/zion-ai-ticket-sentinel) — ticket monitoring
-- [zion-ai-dispatch-orchestrator](https://github.com/Zion-support/zion-ai-dispatch-orchestrator) — dispatch orchestration
-- [sla-breach-predictor](https://github.com/Zion-support/sla-breach-predictor) — SLA risk forecasting
-- [support-deflection-analyzer](https://github.com/Zion-support/support-deflection-analyzer) — deflection ROI
-- [knowledge-base-gen](https://github.com/Zion-support/knowledge-base-gen) — article generation
-- [help-center-optimizer](https://github.com/Zion-support/help-center-optimizer) — help-center analytics
-
-© 2026 Zion Tech Group · https://ziontechgroup.com/
+Update `scripts/locales.json` and regenerate with `node scripts/build.mjs`. Verify with `node scripts/build.mjs --check`; the browser QA uses Playwright 1.61.1, a 390px and a 1366px viewport, and isolated route fixtures.

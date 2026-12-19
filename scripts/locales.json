@@ -1,0 +1,133 @@
+{
+  "locales": {
+    "en": {
+      "route": "",
+      "directory": "en",
+      "language": "English",
+      "copy": [
+        "Ticket Triage AI",
+        "Field ticket triage guide",
+        "A read-only guide for recording impact, checking missing evidence and assigning a reviewer. This page does not create, classify or route tickets.",
+        "Fictional example: scope is still unclear",
+        "A ticket says “equipment offline” but does not identify the device or say whether one workstation or the whole site is affected. Keep the scope unconfirmed, ask the support coordinator to confirm the asset and impact, and agree a next update at 10:30 local time. Do not assume severity, an SLA start or authorization to dispatch from this note alone.",
+        "Open the before-work evidence checklist",
+        "Back to the Zion App Network directory",
+        "Read this guide in another language",
+        "Related resources",
+        "Source on GitHub",
+        "View plans and pricing (English)",
+        "Explore online Discovery"
+      ]
+    },
+    "pt-BR": {
+      "route": "pt-br",
+      "directory": "pt",
+      "language": "Português (Brasil)",
+      "copy": [
+        "Ticket Triage AI",
+        "Guia de triagem de chamados de campo",
+        "Guia de leitura para registrar impactos, conferir evidências pendentes e indicar quem deve revisar. Esta página não cria, classifica nem encaminha chamados.",
+        "Exemplo fictício: o escopo ainda não está claro",
+        "O chamado diz “equipamento offline”, mas não identifica o equipamento nem informa se o problema afeta uma estação ou o local inteiro. Marque o escopo como não confirmado, peça à coordenação de suporte que valide o ativo e o impacto e combine uma atualização às 10h30, horário local. Não presuma a gravidade, o início do SLA ou autorização para enviar técnico com base apenas nesse relato.",
+        "Abra o checklist de evidências antes do trabalho",
+        "Voltar ao diretório da rede de apps da Zion",
+        "Leia este guia em outro idioma",
+        "Recursos relacionados",
+        "Código-fonte no GitHub",
+        "Ver planos e preços (em inglês)",
+        "Explorar o Discovery online"
+      ]
+    },
+    "es": {
+      "route": "es",
+      "directory": "es",
+      "language": "Español",
+      "copy": [
+        "Ticket Triage AI",
+        "Guía de triaje de incidencias de campo",
+        "Guía de consulta para registrar el impacto, comprobar las pruebas pendientes y asignar a una persona responsable. Esta página no crea, clasifica ni deriva incidencias.",
+        "Ejemplo ficticio: el alcance aún no está claro",
+        "La incidencia dice «equipo sin conexión», pero no identifica el equipo ni indica si afecta a un puesto o a todo el centro. Marca el alcance como no confirmado, pide a la coordinación de soporte que confirme el activo y el impacto y acuerda una actualización a las 10:30, hora local. No des por hechas la gravedad, el inicio del SLA ni la autorización para enviar a un técnico solo por esta nota.",
+        "Abrir la lista de comprobación previa al trabajo",
+        "Volver al directorio de aplicaciones de Zion",
+        "Leer esta guía en otro idioma",
+        "Recursos relacionados",
+        "Código fuente en GitHub",
+        "Ver planes y precios (en inglés)",
+        "Explorar Discovery en línea"
+      ]
+    },
+    "fr": {
+      "route": "fr",
+      "directory": "fr",
+      "language": "Français",
+      "copy": [
+        "Ticket Triage AI",
+        "Guide de tri des demandes d’intervention",
+        "Ce guide de consultation aide à noter l’impact, à vérifier les preuves manquantes et à désigner une personne pour la revue. Cette page ne crée, ne classe et n’achemine aucune demande.",
+        "Exemple fictif : le périmètre reste incertain",
+        "La demande indique « équipement hors ligne », sans préciser quel équipement est touché ni si un poste ou le site entier est concerné. Notez que le périmètre n’est pas confirmé, demandez à la coordination du support de vérifier l’actif et l’impact, puis convenez d’un point à 10 h 30, heure locale. Ne déduisez de cette note ni la gravité, ni le début du délai du SLA, ni une autorisation d’intervention.",
+        "Ouvrir la liste de preuves avant intervention",
+        "Retour à l’annuaire des applications Zion",
+        "Lire ce guide dans une autre langue",
+        "Ressources connexes",
+        "Code source sur GitHub",
+        "Voir les offres et tarifs (en anglais)",
+        "Découvrir le parcours Discovery en ligne"
+      ]
+    },
+    "de": {
+      "route": "de",
+      "directory": "de",
+      "language": "Deutsch",
+      "copy": [
+        "Ticket Triage AI",
+        "Leitfaden zur Ersteinstufung von Außendiensttickets",
+        "Dieser Leitfaden hilft, Auswirkungen festzuhalten, fehlende Nachweise zu prüfen und Zuständigkeiten zu benennen. Die Seite erstellt, klassifiziert oder leitet keine Tickets weiter.",
+        "Fiktives Beispiel: Der Umfang ist noch unklar",
+        "Im Ticket steht „Gerät offline“. Es nennt weder das Gerät noch den Umfang der Störung: ein Arbeitsplatz oder der ganze Standort. Lassen Sie den Umfang offen, bitten Sie die Supportkoordination, Gerät und Auswirkungen zu bestätigen, und vereinbaren Sie eine Rückmeldung um 10:30 Uhr Ortszeit. Leiten Sie aus diesem Hinweis weder Schweregrad noch SLA-Beginn oder eine Freigabe für einen Einsatz ab.",
+        "Checkliste vor Arbeitsbeginn öffnen",
+        "Zurück zum Verzeichnis des Zion-App-Netzwerks",
+        "Diesen Leitfaden in einer anderen Sprache lesen",
+        "Weitere Ressourcen",
+        "Quellcode auf GitHub",
+        "Tarife und Preise (auf Englisch)",
+        "Online-Discovery ansehen"
+      ]
+    }
+  },
+  "links": [
+    [
+      "https://ziontechgroup.com/support-copilot-ai/",
+      "Support Copilot AI"
+    ],
+    [
+      "https://ziontechgroup.com/cs-escalation-radar/",
+      "CS Escalation Radar"
+    ],
+    [
+      "https://ziontechgroup.com/zion-ai-ticket-sentinel/",
+      "Zion AI Ticket Sentinel"
+    ],
+    [
+      "https://ziontechgroup.com/zion-ai-dispatch-orchestrator/",
+      "Zion AI Dispatch Orchestrator"
+    ],
+    [
+      "https://ziontechgroup.com/sla-breach-predictor/",
+      "SLA Breach Predictor"
+    ],
+    [
+      "https://ziontechgroup.com/support-deflection-analyzer/",
+      "Support Deflection Analyzer"
+    ],
+    [
+      "https://ziontechgroup.com/knowledge-base-gen/",
+      "Knowledge Base Gen"
+    ],
+    [
+      "https://ziontechgroup.com/help-center-optimizer/",
+      "Help Center Optimizer"
+    ]
+  ]
+}
