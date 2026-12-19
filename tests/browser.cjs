@@ -1,0 +1,74 @@
+const fs = require('node:fs');
+const path = require('node:path');
+const { chromium } = require('playwright');
+async function check(files, chromium, launchOptions = {}) {
+  const assert = require('node:assert/strict');
+  const origin = 'https://ziontechgroup.com';
+  const prefix = '/ticket-triage-ai/';
+  const entries = [['en','','en'],['pt-BR','pt-br','pt'],['es','es','es'],['fr','fr','fr'],['de','de','de']];
+  const filename = suffix => suffix ? 'index-' + suffix + '.html' : 'index.html';
+  const href = suffix => origin + prefix + (suffix ? filename(suffix) : '');
+  const browser = await chromium.launch(launchOptions);
+  try {
+    for (const width of [390,1366]) for (const [lang,suffix,dir] of entries) {
+      const page = await browser.newPage({viewport:{width,height:768}});
+      const guide = origin + '/zion-app-network/app-network-operations-evidence-checklist-2026' + (suffix && '-' + suffix) + '.html#before-work';
+      const directory = origin + '/zion-app-network/directory-' + dir + '.html';
+      await page.route('**/*', route => {
+        const u = new URL(route.request().url());
+        if (u.origin !== origin) return route.abort();
+        if (u.pathname.startsWith(prefix)) {
+          const name = u.pathname.slice(prefix.length) || 'index.html';
+          if (files[name]) return route.fulfill({contentType:'text/html; charset=utf-8',body:files[name]});
+        }
+        if (u.href === guide.split('#')[0] || u.href === directory) {
+          return route.fulfill({contentType:'text/html; charset=utf-8',body:'<!doctype html><html lang="'+lang+'"><main><h1 id="before-work">Reference fixture</h1></main></html>'});
+        }
+        return route.abort();
+      });
+      const response = await page.goto(href(suffix) + '#triage-example');
+      assert.equal(response.status(),200);
+      assert.equal(await page.locator('html').getAttribute('lang'),lang);
+      assert.equal(await page.locator('#triage-example').getAttribute('tabindex'),'-1');
+      await page.waitForFunction(() => document.activeElement?.id === 'triage-example', undefined, {timeout:5000});
+      assert.equal(await page.locator('#triage-example').evaluate(el => el === el.ownerDocument.activeElement),true);
+      console.log(lang+' '+width+'px: native fragment focus OK');
+      assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'),href(suffix));
+      assert.equal(await page.locator('form, input, select, textarea, button, script, iframe').count(),0);
+      assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth),true);
+      const scenario=await page.locator('.example p').first().innerText();
+      assert.match(scenario,/10(?::|h\s*|\sh\s*)30/);
+      assert.equal(await page.locator('#plans').getAttribute('href'),origin+'/en/plans/');
+      assert.equal(await page.locator('#discovery').getAttribute('href'),origin+'/discovery/');
+      assert.equal(await page.locator('nav [aria-current="page"]').getAttribute('hreflang'),lang);
+      for (const [l,s] of entries) {
+        assert.equal(await page.locator('nav a[hreflang="'+l+'"]').evaluate(e=>e.href),href(s));
+        assert.equal(await page.locator('link[rel=alternate][hreflang="'+l+'"]').getAttribute('href'),href(s));
+      }
+      await page.keyboard.press('Tab');
+      assert.equal(await page.locator(':focus').getAttribute('id'),'visit-checklist');
+      assert.equal(await page.locator(':focus').getAttribute('hreflang'),lang);
+      assert.equal(await page.locator(':focus').getAttribute('href'),guide);
+      await page.keyboard.press('Tab');
+      assert.equal(await page.locator(':focus').getAttribute('id'),'directory-return');
+      assert.equal(await page.locator(':focus').getAttribute('hreflang'),lang);
+      assert.equal(await page.locator(':focus').getAttribute('href'),directory);
+      await Promise.all([page.waitForURL(directory),page.keyboard.press('Enter')]);
+      await page.goBack();
+      await page.locator('#visit-checklist').press('Enter');
+      await page.waitForURL(guide);
+      await page.goBack();
+      const [nextLang,nextSuffix] = entries[(entries.findIndex(x=>x[0]===lang)+1)%entries.length];
+      await page.locator('nav a[hreflang="'+nextLang+'"]').press('Enter');
+      await page.waitForURL(href(nextSuffix));
+      assert.equal(await page.locator('html').getAttribute('lang'),nextLang);
+      console.log(lang+' '+width+'px: keyboard, language and links OK');
+      await page.close();
+    }
+  } finally {
+    await browser.close();
+  }
+}
+const names = ['index.html','index-pt-br.html','index-es.html','index-fr.html','index-de.html'];
+const files = Object.fromEntries(names.map(name => [name,fs.readFileSync(path.join(__dirname,'..',name),'utf8')]));
+check(files,chromium).catch(e=>{console.error(e);process.exitCode=1;});
