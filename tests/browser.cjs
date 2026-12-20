@@ -6,6 +6,7 @@ async function check(files, chromium, launchOptions = {}) {
   const origin = 'https://ziontechgroup.com';
   const prefix = '/ticket-triage-ai/';
   const entries = [['en','','en'],['pt-BR','pt-br','pt'],['es','es','es'],['fr','fr','fr'],['de','de','de']];
+  const discoveryPaths = {en:'/en/discovery/','pt-BR':'/discovery/',es:'/es/discovery/',fr:'/fr/discovery/',de:'/de/discovery/'};
   const filename = suffix => suffix ? 'index-' + suffix + '.html' : 'index.html';
   const href = suffix => origin + prefix + (suffix ? filename(suffix) : '');
   const browser = await chromium.launch(launchOptions);
@@ -15,6 +16,8 @@ async function check(files, chromium, launchOptions = {}) {
       const guide = origin + '/zion-app-network/app-network-operations-evidence-checklist-2026' + (suffix && '-' + suffix) + '.html#before-work';
       const directory = origin + '/zion-app-network/directory-' + dir + '.html';
       const dispatch = origin + '/smart-dispatch-optimizer/' + (suffix ? filename(suffix) : '') + '#dispatch-example';
+      const discovery = origin + discoveryPaths[lang];
+      const triage = href(suffix) + '#triage-example';
       await page.route('**/*', route => {
         const u = new URL(route.request().url());
         if (u.origin !== origin) return route.abort();
@@ -23,7 +26,10 @@ async function check(files, chromium, launchOptions = {}) {
           if (files[name]) return route.fulfill({contentType:'text/html; charset=utf-8',body:files[name]});
         }
         if (u.href === dispatch.split('#')[0]) {
-          return route.fulfill({contentType:'text/html; charset=utf-8',body:'<!doctype html><html lang="'+lang+'"><main><h1 id="dispatch-example" tabindex="-1">Dispatch qualification fixture</h1></main></html>'});
+          return route.fulfill({contentType:'text/html; charset=utf-8',body:'<!doctype html><html lang="'+lang+'"><main><h1 id="dispatch-example" tabindex="-1">Dispatch qualification fixture</h1><a id="triage-scope-link" href="'+triage+'">Ticket triage fixture</a></main></html>'});
+        }
+        if (u.href === discovery) {
+          return route.fulfill({contentType:'text/html; charset=utf-8',body:'<!doctype html><html lang="'+lang+'"><head><link rel="canonical" href="'+discovery+'"></head><main><h1>Discovery destination fixture</h1></main></html>'});
         }
         if (u.href === guide.split('#')[0] || u.href === directory) {
           return route.fulfill({contentType:'text/html; charset=utf-8',body:'<!doctype html><html lang="'+lang+'"><main><h1 id="before-work">Reference fixture</h1></main></html>'});
@@ -43,7 +49,8 @@ async function check(files, chromium, launchOptions = {}) {
       const scenario=await page.locator('.example p').first().innerText();
       assert.match(scenario,/10(?::|h\s*|\sh\s*)30/);
       assert.equal(await page.locator('#plans').getAttribute('href'),origin+'/en/plans/');
-      assert.equal(await page.locator('#discovery').getAttribute('href'),origin+'/discovery/');
+      assert.equal(await page.locator('#discovery').getAttribute('href'),discovery);
+      assert.equal(await page.locator('#discovery').getAttribute('hreflang'),lang==='pt-BR'?null:lang);
       assert.equal(await page.locator('nav [aria-current="page"]').getAttribute('hreflang'),lang);
       for (const [l,s] of entries) {
         assert.equal(await page.locator('nav a[hreflang="'+l+'"]').evaluate(e=>e.href),href(s));
@@ -82,6 +89,22 @@ async function check(files, chromium, launchOptions = {}) {
       await page.locator('nav a[hreflang="'+nextLang+'"]').press('Enter');
       await page.waitForURL(href(nextSuffix));
       assert.equal(await page.locator('html').getAttribute('lang'),nextLang);
+      // Enter from the reciprocal Smart Dispatch fixture, then keep Plans and Discovery
+      // in their existing native sequence. The destination is an offline stub, not the questionnaire.
+      await page.goto(dispatch);
+      await page.waitForFunction(() => document.activeElement?.id === 'dispatch-example');
+      await page.keyboard.press('Tab');
+      assert.equal(await page.locator('#triage-scope-link:focus').getAttribute('href'),triage);
+      await Promise.all([page.waitForURL(triage),page.keyboard.press('Enter')]);
+      await page.waitForFunction(() => document.activeElement?.id === 'triage-example');
+      await page.locator('main section:last-of-type li:last-child a').press('Tab');
+      assert.equal(await page.locator('#plans:focus').getAttribute('href'),origin+'/en/plans/');
+      await page.keyboard.press('Tab');
+      assert.equal(await page.locator('#discovery:focus').getAttribute('href'),discovery);
+      await Promise.all([page.waitForURL(discovery),page.keyboard.press('Enter')]);
+      assert.equal(await page.locator('html').getAttribute('lang'),lang);
+      assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'),discovery);
+      console.log(lang+' '+width+'px: native Discovery route reached matching-language fixture');
       console.log(lang+' '+width+'px: keyboard, language and links OK');
       await page.close();
     }
