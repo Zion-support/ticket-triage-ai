@@ -7,6 +7,7 @@ const source = 'https://github.com/Zion-support/ticket-triage-ai';
 const slug = loc => loc.route ? 'index-' + loc.route + '.html' : '';
 const file = loc => slug(loc) || 'index.html';
 const guide = loc => network + 'app-network-operations-evidence-checklist-2026' + (loc.route ? '-' + loc.route : '') + '.html#before-work';
+const dispatchExample = loc => host + '/smart-dispatch-optimizer/' + slug(loc) + '#dispatch-example';
 const directory = loc => network + 'directory-' + loc.directory + '.html';
 const escape = s => s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 const css = 'body{font-family:system-ui,Arial,sans-serif;max-width:900px;margin:auto;padding:24px;line-height:1.6;color:#1a1a2e}h1,h2{color:#172b52}a{color:#0b3d91}a:focus-visible{outline:3px solid #0b3d91;outline-offset:3px}nav ul{display:flex;flex-wrap:wrap;gap:4px 16px;list-style:none;padding:0}nav a,.actions a{display:inline-block;padding:8px 0}nav a[aria-current]{font-weight:700}.example{padding:16px;border:1px solid #a5b6d4;border-radius:10px;background:#f4f7fb}.example h2{margin-top:0}footer{border-top:1px solid #a5b6d4;margin-top:28px;padding-top:12px}';
@@ -31,6 +32,7 @@ function render(lang, loc) {
     '<h2 id="triage-example" tabindex="-1">' + scenario + '</h2>', '<p>' + text + '</p>',
     '<p class="actions"><a id="visit-checklist" href="' + guide(loc) + '" hreflang="' + lang + '">' + guideLabel + '</a></p>',
     '</section>', '<p class="actions"><a id="directory-return" href="' + directory(loc) + '" hreflang="' + lang + '">' + dirLabel + '</a></p>',
+    '<p class="actions"><a id="dispatch-qualification-example" href="' + dispatchExample(loc) + '" hreflang="' + lang + '">' + escape(loc.dispatchExample) + '</a></p>',
     '<section><h2>' + resources + '</h2><ul>', ...related, '</ul></section>', '</main>',
     '<aside aria-label="Zion Tech Group"><p><a id="plans" href="' + host + '/en/plans/" hreflang="en">' + plans + '</a> · <a id="discovery" href="' + host + '/discovery/">' + discovery + '</a></p></aside>',
     '<footer><a href="' + source + '">' + sourceLabel + '</a> · © 2026 Zion Tech Group</footer>',

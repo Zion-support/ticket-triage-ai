@@ -4,6 +4,7 @@
       "route": "",
       "directory": "en",
       "language": "English",
+      "dispatchExample": "Read a fictional example: a nearby technician may not be qualified",
       "copy": [
         "Ticket Triage AI",
         "Field ticket triage guide",
@@ -23,6 +24,7 @@
       "route": "pt-br",
       "directory": "pt",
       "language": "Português (Brasil)",
+      "dispatchExample": "Leia um exemplo fictício: proximidade não comprova a qualificação do técnico",
       "copy": [
         "Ticket Triage AI",
         "Guia de triagem de chamados de campo",
@@ -42,6 +44,7 @@
       "route": "es",
       "directory": "es",
       "language": "Español",
+      "dispatchExample": "Lee un ejemplo ficticio: la cercanía no acredita la cualificación del técnico",
       "copy": [
         "Ticket Triage AI",
         "Guía de triaje de incidencias de campo",
@@ -61,6 +64,7 @@
       "route": "fr",
       "directory": "fr",
       "language": "Français",
+      "dispatchExample": "Lisez un exemple fictif : la proximité ne prouve pas la qualification du technicien",
       "copy": [
         "Ticket Triage AI",
         "Guide de tri des demandes d’intervention",
@@ -80,6 +84,7 @@
       "route": "de",
       "directory": "de",
       "language": "Deutsch",
+      "dispatchExample": "Fiktives Beispiel lesen: Nähe ersetzt keinen Qualifikationsnachweis",
       "copy": [
         "Ticket Triage AI",
         "Leitfaden zur Ersteinstufung von Außendiensttickets",
