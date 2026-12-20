@@ -17,6 +17,9 @@ function render(lang, loc) {
     '<link rel="alternate" hreflang="' + l + '" href="' + base + slug(x) + '">');
   const nav = Object.entries(data.locales).map(([l,x]) => '<li><a href="./' + slug(x) + '" lang="' + l + '" hreflang="' + l + '"' +
     (l === lang ? ' aria-current="page"' : '') + '>' + escape(x.language) + '</a></li>');
+  const discoveryAttrs = lang === 'pt-BR'
+    ? 'href="' + host + '/discovery/"'
+    : 'href="' + host + '/' + loc.directory + '/discovery/" hreflang="' + lang + '"';
   const related = data.links.map(([url,label]) => '<li><a href="' + url + '" lang="en">' + escape(label) + '</a></li>');
   return [
     '<!doctype html>', '<html lang="' + lang + '">', '<head>', '<meta charset="utf-8">',
@@ -34,7 +37,7 @@ function render(lang, loc) {
     '</section>', '<p class="actions"><a id="directory-return" href="' + directory(loc) + '" hreflang="' + lang + '">' + dirLabel + '</a></p>',
     '<p class="actions"><a id="dispatch-qualification-example" href="' + dispatchExample(loc) + '" hreflang="' + lang + '">' + escape(loc.dispatchExample) + '</a></p>',
     '<section><h2>' + resources + '</h2><ul>', ...related, '</ul></section>', '</main>',
-    '<aside aria-label="Zion Tech Group"><p><a id="plans" href="' + host + '/en/plans/" hreflang="en">' + plans + '</a> · <a id="discovery" href="' + host + '/discovery/">' + discovery + '</a></p></aside>',
+    '<aside aria-label="Zion Tech Group"><p><a id="plans" href="' + host + '/en/plans/" hreflang="en">' + plans + '</a> · <a id="discovery" ' + discoveryAttrs + '>' + discovery + '</a></p></aside>',
     '<footer><a href="' + source + '">' + sourceLabel + '</a> · © 2026 Zion Tech Group</footer>',
     '</body>', '</html>', '',
   ].join('\n');
