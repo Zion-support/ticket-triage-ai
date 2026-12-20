@@ -14,12 +14,16 @@ async function check(files, chromium, launchOptions = {}) {
       const page = await browser.newPage({viewport:{width,height:768}});
       const guide = origin + '/zion-app-network/app-network-operations-evidence-checklist-2026' + (suffix && '-' + suffix) + '.html#before-work';
       const directory = origin + '/zion-app-network/directory-' + dir + '.html';
+      const dispatch = origin + '/smart-dispatch-optimizer/' + (suffix ? filename(suffix) : '') + '#dispatch-example';
       await page.route('**/*', route => {
         const u = new URL(route.request().url());
         if (u.origin !== origin) return route.abort();
         if (u.pathname.startsWith(prefix)) {
           const name = u.pathname.slice(prefix.length) || 'index.html';
           if (files[name]) return route.fulfill({contentType:'text/html; charset=utf-8',body:files[name]});
+        }
+        if (u.href === dispatch.split('#')[0]) {
+          return route.fulfill({contentType:'text/html; charset=utf-8',body:'<!doctype html><html lang="'+lang+'"><main><h1 id="dispatch-example" tabindex="-1">Dispatch qualification fixture</h1></main></html>'});
         }
         if (u.href === guide.split('#')[0] || u.href === directory) {
           return route.fulfill({contentType:'text/html; charset=utf-8',body:'<!doctype html><html lang="'+lang+'"><main><h1 id="before-work">Reference fixture</h1></main></html>'});
@@ -57,6 +61,22 @@ async function check(files, chromium, launchOptions = {}) {
       await page.goBack();
       await page.locator('#visit-checklist').press('Enter');
       await page.waitForURL(guide);
+      await page.goBack();
+      // Independently enter the real public fragment; no synthetic focus or history assumption.
+      await page.goto('about:blank');
+      await page.goto(href(suffix) + '#triage-example');
+      await page.waitForFunction(() => document.activeElement?.id === 'triage-example', undefined, {timeout:5000});
+      for (const id of ['visit-checklist','directory-return','dispatch-qualification-example']) {
+        await page.keyboard.press('Tab');
+        assert.equal(await page.locator(':focus').getAttribute('id'),id);
+      }
+      assert.equal(await page.locator(':focus').getAttribute('href'),dispatch);
+      assert.equal(await page.locator(':focus').getAttribute('hreflang'),lang);
+      assert.equal(await page.locator('main a[href="'+origin+'/zion-ai-dispatch-orchestrator/"][lang="en"]').count(),1);
+      await Promise.all([page.waitForURL(dispatch),page.keyboard.press('Enter')]);
+      assert.equal(await page.locator('html').getAttribute('lang'),lang);
+      await page.waitForFunction(() => document.activeElement?.id === 'dispatch-example', undefined, {timeout:5000});
+      console.log(lang+' '+width+'px: native qualification link reached same-language fixture');
       await page.goBack();
       const [nextLang,nextSuffix] = entries[(entries.findIndex(x=>x[0]===lang)+1)%entries.length];
       await page.locator('nav a[hreflang="'+nextLang+'"]').press('Enter');
