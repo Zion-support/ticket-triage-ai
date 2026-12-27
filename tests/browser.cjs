@@ -42,6 +42,19 @@ function checkPlansStatic(files){
   console.log(lang+': exact Plans href, language and caption OK');
  }
 }
+const deadlineLabels={"en":"After confirming the service clock in the agreement, review the illustrative ticket deadline calculation","pt-BR":"Depois de confirmar a regra de contagem do prazo no contrato, veja o cálculo ilustrativo de prazo do chamado","es":"Tras confirmar cómo se computa el plazo en el contrato, consulta el cálculo ilustrativo del plazo de un ticket","fr":"Après avoir confirmé la règle de décompte prévue au contrat, consultez le calcul illustratif du délai du ticket","de":"Prüfen Sie zuerst die vertraglich vereinbarte Zeitmessung und sehen Sie sich dann die beispielhafte Fristberechnung an"};
+const deadlineURL=lang=>'https://ziontechgroup.com/sla-forecast-guardian/'+(lang==='en'?'':(lang==='pt-BR'?'pt':lang)+'/')+'#main';
+function checkDeadlineStatic(files){
+ for(const [lang,{file}] of Object.entries(plansContracts)){
+  const html=files[file];
+  const section=html.match(/<section class="example" aria-labelledby="triage-example">[\s\S]*?<\/section>/)[0];
+  const links=[...section.matchAll(/<a id="sla-deadline-guide" href="([^"]+)" hreflang="([^"]+)">([^<]+)<\/a>/g)];
+  assert.deepEqual(links.map(([,href,language,label])=>[href,language,label]),[[deadlineURL(lang),lang,deadlineLabels[lang]]],lang);
+  assert.deepEqual([...section.matchAll(/<a id="([^"]+)"/g)].map(m=>m[1]),['visit-checklist','sla-deadline-guide'],lang);
+  assert.equal((html.match(/id="sla-deadline-guide"/g)||[]).length,1,lang);
+ }
+ console.log('Five native illustrative SLA deadline links after the evidence checklist passed');
+}
 async function check(files, chromium, launchOptions = {}) {
   const assert = require('node:assert/strict');
   const origin = 'https://ziontechgroup.com';
@@ -57,6 +70,7 @@ async function check(files, chromium, launchOptions = {}) {
       const guide = origin + '/zion-app-network/app-network-operations-evidence-checklist-2026' + (suffix && '-' + suffix) + '.html#before-work';
       const directory = origin + '/zion-app-network/directory-' + dir + '.html';
       const dispatch = origin + '/smart-dispatch-optimizer/' + (suffix ? filename(suffix) : '') + '#dispatch-example';
+      const deadline=deadlineURL(lang);
       const discovery = origin + discoveryPaths[lang];
       const plans=plansContracts[lang];
       const triage = href(suffix) + '#triage-example';
@@ -69,6 +83,9 @@ async function check(files, chromium, launchOptions = {}) {
         }
         if (u.href === dispatch.split('#')[0]) {
           return route.fulfill({contentType:'text/html; charset=utf-8',body:'<!doctype html><html lang="'+lang+'"><main><h1 id="dispatch-example" tabindex="-1">Dispatch qualification fixture</h1><a id="triage-scope-link" href="'+triage+'">Ticket triage fixture</a></main></html>'});
+        }
+        if (u.href === deadline.split('#')[0]) {
+          return route.fulfill({contentType:'text/html; charset=utf-8',body:'<!doctype html><html lang="'+lang+'"><head><link rel="canonical" href="'+u.href+'"></head><main id="main" tabindex="-1"><h1>Illustrative deadline calculation fixture</h1></main></html>'});
         }
         if (u.href === plans.href) {
           return route.fulfill({contentType:'text/html; charset=utf-8',body:'<!doctype html><html lang="'+plans.lang+'"><head><link rel="canonical" href="'+plans.href+'"></head><main><h1>Plans destination fixture</h1></main></html>'});
@@ -108,6 +125,11 @@ async function check(files, chromium, launchOptions = {}) {
       assert.equal(await page.locator(':focus').getAttribute('hreflang'),lang);
       assert.equal(await page.locator(':focus').getAttribute('href'),guide);
       await page.keyboard.press('Tab');
+      assert.equal(await page.locator(':focus').getAttribute('id'),'sla-deadline-guide');
+      assert.equal(await page.locator(':focus').getAttribute('hreflang'),lang);
+      assert.equal(await page.locator(':focus').getAttribute('href'),deadline);
+      assert.equal(await page.locator(':focus').innerText(),deadlineLabels[lang]);
+      await page.keyboard.press('Tab');
       assert.equal(await page.locator(':focus').getAttribute('id'),'directory-return');
       assert.equal(await page.locator(':focus').getAttribute('hreflang'),lang);
       assert.equal(await page.locator(':focus').getAttribute('href'),directory);
@@ -120,7 +142,7 @@ async function check(files, chromium, launchOptions = {}) {
       await page.goto('about:blank');
       await page.goto(href(suffix) + '#triage-example');
       await page.waitForFunction(() => document.activeElement?.id === 'triage-example', undefined, {timeout:5000});
-      for (const id of ['visit-checklist','directory-return','dispatch-qualification-example']) {
+      for (const id of ['visit-checklist','sla-deadline-guide','directory-return','dispatch-qualification-example']) {
         await page.keyboard.press('Tab');
         assert.equal(await page.locator(':focus').getAttribute('id'),id);
       }
@@ -160,6 +182,17 @@ async function check(files, chromium, launchOptions = {}) {
       assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'),plans.href);
       console.log(lang+' '+width+'px: native Plans Tab/Enter destination language fixture OK');
       console.log(lang+' '+width+'px: keyboard, language and links OK');
+      await page.goto(triage);
+      await page.waitForFunction(() => document.activeElement?.id === 'triage-example');
+      for(const id of ['visit-checklist','sla-deadline-guide']){
+        await page.keyboard.press('Tab');
+        assert.equal(await page.locator(':focus').getAttribute('id'),id);
+      }
+      await Promise.all([page.waitForURL(deadline),page.keyboard.press('Enter')]);
+      await page.waitForFunction(() => document.activeElement?.id === 'main');
+      assert.equal(await page.locator('html').getAttribute('lang'),lang);
+      assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'),deadline.split('#')[0]);
+      console.log(lang+' '+width+'px: native illustrative deadline guide keyboard and main focus passed');
       await page.close();
     }
   } finally {
@@ -169,6 +202,7 @@ async function check(files, chromium, launchOptions = {}) {
 const names = ['index.html','index-pt-br.html','index-es.html','index-fr.html','index-de.html'];
 const files = Object.fromEntries(names.map(name => [name,fs.readFileSync(path.join(__dirname,'..',name),'utf8')]));
 checkPlansStatic(files);
+checkDeadlineStatic(files);
 if(!process.argv.includes('--static-only')){
  const { chromium }=require('playwright');
  check(files,chromium).catch(e=>{console.error(e);process.exitCode=1;});
