@@ -1,6 +1,47 @@
 const fs = require('node:fs');
 const path = require('node:path');
-const { chromium } = require('playwright');
+const assert=require('node:assert/strict');
+const plansContracts={
+  "en": {
+    "file": "index.html",
+    "lang": "en",
+    "href": "https://ziontechgroup.com/en/plans/",
+    "label": "View plans and pricing (English)"
+  },
+  "pt-BR": {
+    "file": "index-pt-br.html",
+    "lang": "pt-BR",
+    "href": "https://ziontechgroup.com/plans/",
+    "label": "Ver planos e preços"
+  },
+  "es": {
+    "file": "index-es.html",
+    "lang": "en",
+    "href": "https://ziontechgroup.com/en/plans/",
+    "label": "Ver planes y precios (en inglés)"
+  },
+  "fr": {
+    "file": "index-fr.html",
+    "lang": "en",
+    "href": "https://ziontechgroup.com/en/plans/",
+    "label": "Voir les offres et tarifs (en anglais)"
+  },
+  "de": {
+    "file": "index-de.html",
+    "lang": "en",
+    "href": "https://ziontechgroup.com/en/plans/",
+    "label": "Tarife und Preise (auf Englisch)"
+  }
+};
+function checkPlansStatic(files){
+ for(const [lang,p] of Object.entries(plansContracts)){
+  const matches=[...files[p.file].matchAll(/<a id="plans"([^>]*)>([^<]*)<\/a>/g)];
+  assert.equal(matches.length,1,lang);
+  assert.equal(matches[0][1],` href="${p.href}" hreflang="${p.lang}"`,lang);
+  assert.equal(matches[0][2],p.label,lang);
+  console.log(lang+': exact Plans href, language and caption OK');
+ }
+}
 async function check(files, chromium, launchOptions = {}) {
   const assert = require('node:assert/strict');
   const origin = 'https://ziontechgroup.com';
@@ -17,6 +58,7 @@ async function check(files, chromium, launchOptions = {}) {
       const directory = origin + '/zion-app-network/directory-' + dir + '.html';
       const dispatch = origin + '/smart-dispatch-optimizer/' + (suffix ? filename(suffix) : '') + '#dispatch-example';
       const discovery = origin + discoveryPaths[lang];
+      const plans=plansContracts[lang];
       const triage = href(suffix) + '#triage-example';
       await page.route('**/*', route => {
         const u = new URL(route.request().url());
@@ -27,6 +69,9 @@ async function check(files, chromium, launchOptions = {}) {
         }
         if (u.href === dispatch.split('#')[0]) {
           return route.fulfill({contentType:'text/html; charset=utf-8',body:'<!doctype html><html lang="'+lang+'"><main><h1 id="dispatch-example" tabindex="-1">Dispatch qualification fixture</h1><a id="triage-scope-link" href="'+triage+'">Ticket triage fixture</a></main></html>'});
+        }
+        if (u.href === plans.href) {
+          return route.fulfill({contentType:'text/html; charset=utf-8',body:'<!doctype html><html lang="'+plans.lang+'"><head><link rel="canonical" href="'+plans.href+'"></head><main><h1>Plans destination fixture</h1></main></html>'});
         }
         if (u.href === discovery) {
           return route.fulfill({contentType:'text/html; charset=utf-8',body:'<!doctype html><html lang="'+lang+'"><head><link rel="canonical" href="'+discovery+'"></head><main><h1>Discovery destination fixture</h1></main></html>'});
@@ -48,7 +93,9 @@ async function check(files, chromium, launchOptions = {}) {
       assert.equal(await page.evaluate(() => document.documentElement.scrollWidth <= document.documentElement.clientWidth),true);
       const scenario=await page.locator('.example p').first().innerText();
       assert.match(scenario,/10(?::|h\s*|\sh\s*)30/);
-      assert.equal(await page.locator('#plans').getAttribute('href'),origin+'/en/plans/');
+      assert.equal(await page.locator('#plans').getAttribute('href'),plans.href);
+      assert.equal(await page.locator('#plans').getAttribute('hreflang'),plans.lang);
+      assert.equal(await page.locator('#plans').innerText(),plans.label);
       assert.equal(await page.locator('#discovery').getAttribute('href'),discovery);
       assert.equal(await page.locator('#discovery').getAttribute('hreflang'),lang==='pt-BR'?null:lang);
       assert.equal(await page.locator('nav [aria-current="page"]').getAttribute('hreflang'),lang);
@@ -98,13 +145,20 @@ async function check(files, chromium, launchOptions = {}) {
       await Promise.all([page.waitForURL(triage),page.keyboard.press('Enter')]);
       await page.waitForFunction(() => document.activeElement?.id === 'triage-example');
       await page.locator('main section:last-of-type li:last-child a').press('Tab');
-      assert.equal(await page.locator('#plans:focus').getAttribute('href'),origin+'/en/plans/');
+      assert.equal(await page.locator('#plans:focus').getAttribute('href'),plans.href);
       await page.keyboard.press('Tab');
       assert.equal(await page.locator('#discovery:focus').getAttribute('href'),discovery);
       await Promise.all([page.waitForURL(discovery),page.keyboard.press('Enter')]);
       assert.equal(await page.locator('html').getAttribute('lang'),lang);
       assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'),discovery);
       console.log(lang+' '+width+'px: native Discovery route reached matching-language fixture');
+      await page.goto(href(suffix));
+      await page.locator('main section:last-of-type li:last-child a').press('Tab');
+      assert.equal(await page.locator('#plans:focus').getAttribute('href'),plans.href);
+      await Promise.all([page.waitForURL(plans.href),page.keyboard.press('Enter')]);
+      assert.equal(await page.locator('html').getAttribute('lang'),plans.lang);
+      assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'),plans.href);
+      console.log(lang+' '+width+'px: native Plans Tab/Enter destination language fixture OK');
       console.log(lang+' '+width+'px: keyboard, language and links OK');
       await page.close();
     }
@@ -114,4 +168,8 @@ async function check(files, chromium, launchOptions = {}) {
 }
 const names = ['index.html','index-pt-br.html','index-es.html','index-fr.html','index-de.html'];
 const files = Object.fromEntries(names.map(name => [name,fs.readFileSync(path.join(__dirname,'..',name),'utf8')]));
-check(files,chromium).catch(e=>{console.error(e);process.exitCode=1;});
+checkPlansStatic(files);
+if(!process.argv.includes('--static-only')){
+ const { chromium }=require('playwright');
+ check(files,chromium).catch(e=>{console.error(e);process.exitCode=1;});
+}
