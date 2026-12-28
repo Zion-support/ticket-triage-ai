@@ -21,7 +21,9 @@
       ],
       "deadlineExample": "After confirming the service clock in the agreement, review the illustrative ticket deadline calculation",
       "sentinelLabel": "Zion AI Ticket Sentinel: practise triage with sample values",
-      "workloadLabel": "Illustrative SLA workload check: no breach prediction or SLA guarantee"
+      "workloadLabel": "Illustrative SLA workload check: no breach prediction or SLA guarantee",
+      "kbLabel": "Knowledge Base Copilot: compare fictional snippets locally",
+      "kbNote": "Fictional example: one snippet describes a workstation offline, another a site offline. Searching for the shared word “offline” displays the first snippet with an illustrative score of 70%; reversing the snippet order changes which is displayed, with the same score. This is a literal match, not confidence, proof of asset identity, impact, severity or a solution. Confirm the asset and impact with the assigned reviewer before relying on an excerpt. Use only fictional or public snippets; no ticket data is transferred and no article or ticket is created or updated."
     },
     "pt-BR": {
       "route": "pt-br",
@@ -44,7 +46,9 @@
       ],
       "deadlineExample": "Depois de confirmar a regra de contagem do prazo no contrato, veja o cálculo ilustrativo de prazo do chamado",
       "sentinelLabel": "Zion AI Ticket Sentinel: pratique a triagem com valores fictícios",
-      "workloadLabel": "Verificação ilustrativa da carga de SLA: não prevê violações nem garante SLA"
+      "workloadLabel": "Verificação ilustrativa da carga de SLA: não prevê violações nem garante SLA",
+      "kbLabel": "Knowledge Base Copilot: compare trechos fictícios localmente",
+      "kbNote": "Exemplo fictício: um trecho descreve uma estação de trabalho offline e outro, um local offline. Buscar a palavra comum “offline” exibe o primeiro trecho com índice ilustrativo de 70%; inverter a ordem dos trechos muda qual é exibido, com o mesmo índice. É uma correspondência literal, não confiança nem prova da identidade do ativo, impacto, gravidade ou solução. Confirme ativo e impacto com o responsável pela revisão antes de usar um trecho. Use apenas trechos fictícios ou públicos; nenhum dado de chamado é transferido e nenhum artigo ou chamado é criado ou atualizado."
     },
     "es": {
       "route": "es",
@@ -67,7 +71,9 @@
       ],
       "deadlineExample": "Tras confirmar cómo se computa el plazo en el contrato, consulta el cálculo ilustrativo del plazo de un ticket",
       "sentinelLabel": "Zion AI Ticket Sentinel: practica el triaje con valores de ejemplo",
-      "workloadLabel": "Comprobación ilustrativa de carga de SLA: no predice incumplimientos ni garantiza el SLA"
+      "workloadLabel": "Comprobación ilustrativa de carga de SLA: no predice incumplimientos ni garantiza el SLA",
+      "kbLabel": "Knowledge Base Copilot: compara fragmentos ficticios en local",
+      "kbNote": "Ejemplo ficticio: un fragmento describe una estación de trabajo offline y otro, un sitio offline. Buscar la palabra común «offline» muestra el primer fragmento con un índice ilustrativo del 70%; invertir el orden de los fragmentos cambia cuál se muestra, con el mismo índice. Es una coincidencia literal, no confianza ni prueba de identidad del activo, impacto, gravedad o solución. Confirma el activo y el impacto con la persona encargada de revisar antes de usar un fragmento. Utiliza solo fragmentos ficticios o públicos; no se transfieren datos de tickets ni se crean o actualizan artículos o tickets."
     },
     "fr": {
       "route": "fr",
@@ -90,7 +96,9 @@
       ],
       "deadlineExample": "Après avoir confirmé la règle de décompte prévue au contrat, consultez le calcul illustratif du délai du ticket",
       "sentinelLabel": "Zion AI Ticket Sentinel : exercez-vous au tri avec des valeurs fictives",
-      "workloadLabel": "Estimation illustrative de la charge SLA : ni prédiction de manquement ni garantie de SLA"
+      "workloadLabel": "Estimation illustrative de la charge SLA : ni prédiction de manquement ni garantie de SLA",
+      "kbLabel": "Knowledge Base Copilot : comparer des extraits fictifs localement",
+      "kbNote": "Exemple fictif : un extrait décrit un poste de travail offline et un autre un site offline. La recherche du mot commun « offline » affiche le premier extrait avec un score illustratif de 70 % ; inverser l’ordre des extraits change celui affiché, avec le même score. Il s’agit d’une correspondance littérale, non d’un indice de confiance ni d’une preuve de l’identité de l’actif, de l’impact, de la gravité ou d’une solution. Confirmez l’actif et l’impact avec la personne chargée de la revue avant d’utiliser un extrait. Utilisez uniquement des extraits fictifs ou publics ; aucune donnée de ticket n’est transférée et aucun article ou ticket n’est créé ni mis à jour."
     },
     "de": {
       "route": "de",
@@ -113,7 +121,9 @@
       ],
       "deadlineExample": "Prüfen Sie zuerst die vertraglich vereinbarte Zeitmessung und sehen Sie sich dann die beispielhafte Fristberechnung an",
       "sentinelLabel": "Zion AI Ticket Sentinel: Ersteinstufung mit Beispielwerten üben",
-      "workloadLabel": "Beispielhafter SLA-Auslastungscheck: keine Verstoßprognose oder SLA-Garantie"
+      "workloadLabel": "Beispielhafter SLA-Auslastungscheck: keine Verstoßprognose oder SLA-Garantie",
+      "kbLabel": "Knowledge Base Copilot: fiktive Textausschnitte lokal vergleichen",
+      "kbNote": "Fiktives Beispiel: Ein Ausschnitt beschreibt einen Arbeitsplatzrechner offline, ein anderer einen Standort offline. Die Suche nach dem gemeinsamen Wort „offline“ zeigt den ersten Ausschnitt mit einem beispielhaften Trefferwert von 70 %; wird die Reihenfolge umgekehrt, ändert sich der angezeigte Ausschnitt bei gleichem Wert. Das ist eine wörtliche Übereinstimmung, kein Vertrauenswert und kein Nachweis für die Geräteidentität, Auswirkung, Schwere oder eine Lösung. Bestätigen Sie Gerät und Auswirkung mit der zuständigen prüfenden Person, bevor Sie einen Ausschnitt verwenden. Nutzen Sie nur fiktive oder öffentliche Ausschnitte; es werden keine Ticketdaten übertragen und keine Artikel oder Tickets erstellt oder aktualisiert."
     }
   },
   "links": [
@@ -142,8 +152,8 @@
       "Support Deflection Analyzer"
     ],
     [
-      "https://ziontechgroup.com/knowledge-base-gen/",
-      "Knowledge Base Gen"
+      "https://ziontechgroup.com/knowledge-base-copilot/",
+      "Literal snippet comparison"
     ],
     [
       "https://ziontechgroup.com/help-center-optimizer/",
