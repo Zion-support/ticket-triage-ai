@@ -24,7 +24,9 @@ function render(lang, loc) {
     : 'href="' + host + '/' + loc.directory + '/discovery/" hreflang="' + lang + '"';
   const related = data.links.map(([url,label]) => url === host + '/zion-ai-ticket-sentinel/'
     ? '<li><a id="sentinel-related" href="' + url + (loc.route ? loc.directory + '/' : '') + '#triage" hreflang="' + lang + '">' + escape(loc.sentinelLabel) + '</a></li>'
-    : '<li><a href="' + url + '" lang="en">' + escape(label) + '</a></li>');
+    : url === host + '/sla-breach-predictor/'
+      ? '<li><a id="sla-workload-related" href="' + host + '/sla-risk-forecaster/' + slug(loc) + '#workload-calculator" hreflang="' + lang + '">' + escape(loc.workloadLabel) + '</a></li>'
+      : '<li><a href="' + url + '" lang="en">' + escape(label) + '</a></li>');
   return [
     '<!doctype html>', '<html lang="' + lang + '">', '<head>', '<meta charset="utf-8">',
     '<meta name="viewport" content="width=device-width, initial-scale=1">',

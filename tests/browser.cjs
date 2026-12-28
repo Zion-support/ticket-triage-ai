@@ -57,7 +57,30 @@ function checkDeadlineStatic(files){
 }
 const sentinelLabels={"en":"Zion AI Ticket Sentinel: practise triage with sample values","pt-BR":"Zion AI Ticket Sentinel: pratique a triagem com valores fictícios","es":"Zion AI Ticket Sentinel: practica el triaje con valores de ejemplo","fr":"Zion AI Ticket Sentinel : exercez-vous au tri avec des valeurs fictives","de":"Zion AI Ticket Sentinel: Ersteinstufung mit Beispielwerten üben"};
 const sentinelURL=lang=>'https://ziontechgroup.com/zion-ai-ticket-sentinel/'+(lang==='en'?'':(lang==='pt-BR'?'pt':lang)+'/')+'#triage';
-const otherRefs=['support-copilot-ai','cs-escalation-radar','zion-ai-dispatch-orchestrator','sla-breach-predictor','support-deflection-analyzer','knowledge-base-gen','help-center-optimizer'];
+const otherRefs=['support-copilot-ai','cs-escalation-radar','zion-ai-dispatch-orchestrator','support-deflection-analyzer','knowledge-base-gen','help-center-optimizer'];
+const workloadContracts={
+  "en": {
+    "href": "https://ziontechgroup.com/sla-risk-forecaster/#workload-calculator",
+    "label": "Illustrative SLA workload check: no breach prediction or SLA guarantee"
+  },
+  "pt-BR": {
+    "href": "https://ziontechgroup.com/sla-risk-forecaster/index-pt-br.html#workload-calculator",
+    "label": "Verificação ilustrativa da carga de SLA: não prevê violações nem garante SLA"
+  },
+  "es": {
+    "href": "https://ziontechgroup.com/sla-risk-forecaster/index-es.html#workload-calculator",
+    "label": "Comprobación ilustrativa de carga de SLA: no predice incumplimientos ni garantiza el SLA"
+  },
+  "fr": {
+    "href": "https://ziontechgroup.com/sla-risk-forecaster/index-fr.html#workload-calculator",
+    "label": "Estimation illustrative de la charge SLA : ni prédiction de manquement ni garantie de SLA"
+  },
+  "de": {
+    "href": "https://ziontechgroup.com/sla-risk-forecaster/index-de.html#workload-calculator",
+    "label": "Beispielhafter SLA-Auslastungscheck: keine Verstoßprognose oder SLA-Garantie"
+  }
+};
+function workloadURL(lang){return workloadContracts[lang].href;}
 function checkSentinelStatic(files){
  for(const [lang,{file}] of Object.entries(plansContracts)){
   const html=files[file];
@@ -67,14 +90,27 @@ function checkSentinelStatic(files){
   assert.equal((html.match(/id="sentinel-related"/g)||[]).length,1,lang);
   const expected=otherRefs.map(name=>'https://ziontechgroup.com/'+name+'/');
   expected.splice(2,0,sentinelURL(lang));
+  expected.splice(4,0,workloadURL(lang));
   assert.deepEqual([...section.matchAll(/<a[^>]+href="([^"]+)"/g)].map(m=>m[1]),expected,lang);
   const englishLinks=[...section.matchAll(/<a\s+href="([^"]+)"\s+lang="en">/g)].map(m=>m[1]);
   assert.deepEqual(englishLinks,otherRefs.map(name=>'https://ziontechgroup.com/'+name+'/'),lang);
-  assert.equal((section.match(/\slang="en"/g)||[]).length,7,lang);
+  assert.equal((section.match(/\slang="en"/g)||[]).length,6,lang);
   const sentinelAttrs=section.match(/<a id="sentinel-related"([^>]*)>/)[1];
   assert.equal(/\slang=/.test(sentinelAttrs),false,lang);
  }
- console.log('Five native Ticket Sentinel links and unchanged related-resource order passed');
+ console.log('Five native Ticket Sentinel links, native workload slot and six other English resources in the original order passed');
+}
+function checkWorkloadStatic(files){
+ for(const [lang,{file}] of Object.entries(plansContracts)){
+  const html=files[file], contract=workloadContracts[lang];
+  const section=html.match(/<section><h2>[\s\S]*?<\/section>/)[0];
+  const links=[...section.matchAll(/<a id="sla-workload-related" href="([^"]+)" hreflang="([^"]+)">([^<]+)<\/a>/g)];
+  assert.deepEqual(links.map(([,href,language,label])=>[href,language,label]),[[contract.href,lang,contract.label]],lang);
+  assert.equal((html.match(/id="sla-workload-related"/g)||[]).length,1,lang);
+  assert.equal(section.includes('sla-breach-predictor/'),false,lang);
+  assert.equal([...section.matchAll(/<li>/g)].length,8,lang);
+ }
+ console.log('Five native reciprocal workload links with non-prediction disclosure passed');
 }
 async function check(files, chromium, launchOptions = {}) {
   const assert = require('node:assert/strict');
@@ -95,6 +131,7 @@ async function check(files, chromium, launchOptions = {}) {
       const discovery = origin + discoveryPaths[lang];
       const plans=plansContracts[lang];
       const triage = href(suffix) + '#triage-example';
+      const workload=workloadURL(lang), workloadDoc=workload.split('#')[0], workloadVisits=[];
       await page.route('**/*', route => {
         const u = new URL(route.request().url());
         if (u.origin !== origin) return route.abort();
@@ -105,6 +142,10 @@ async function check(files, chromium, launchOptions = {}) {
         if (u.href === sentinelURL(lang).split('#')[0]) {
           if(route.request().method()!=='GET')return route.abort();
           return route.fulfill({contentType:'text/html; charset=utf-8',body:'<!doctype html><html lang="'+lang+'"><head><link rel="canonical" href="'+u.href+'"></head><main><form method="dialog" id="triage" tabindex="-1"><h1>Ticket Sentinel fixture</h1><select name="impact"><option>0</option><option selected>1</option></select><select name="workaround"><option>0</option><option selected>1</option></select><input name="target" value="30"><input name="elapsed" value="25"><div id="out"></div></form></main></html>'});
+        }
+        if (u.href === workloadDoc && route.request().method()==='GET') {
+          workloadVisits.push(['GET',u.href]);
+          return route.fulfill({contentType:'text/html; charset=utf-8',body:'<!doctype html><html lang="'+lang+'"><head><link rel="canonical" href="'+u.href+'"></head><main><h2 id="workload-calculator" tabindex="-1">Illustrative workload fixture</h2><input type="number" value="45"><input type="number" value="6"><input type="number" value="5"><button type="button">Forecast</button><div id="out" role="status"></div><a id="triage-evidence-link" href="'+triage+'" hreflang="'+lang+'">Review triage evidence</a></main></html>'});
         }
         if (u.href === dispatch.split('#')[0]) {
           return route.fulfill({contentType:'text/html; charset=utf-8',body:'<!doctype html><html lang="'+lang+'"><main><h1 id="dispatch-example" tabindex="-1">Dispatch qualification fixture</h1><a id="triage-scope-link" href="'+triage+'">Ticket triage fixture</a></main></html>'});
@@ -247,6 +288,28 @@ async function check(files, chromium, launchOptions = {}) {
       assert.equal(await page.locator('.example p').first().innerText(),scenario);
       assert.equal(await page.locator('form,input,select,textarea,button,script,iframe').count(),0);
       console.log(lang+' '+width+'px: native Ticket Sentinel keyboard and Back passed');
+      await page.locator('main a[href="'+origin+'/zion-ai-dispatch-orchestrator/"]').press('Tab');
+      const workloadLink=page.locator('#sla-workload-related:focus');
+      assert.equal(await workloadLink.count(),1);
+      assert.equal(await workloadLink.getAttribute('href'),workload);
+      assert.equal(await workloadLink.getAttribute('hreflang'),lang);
+      assert.equal(await workloadLink.innerText(),workloadContracts[lang].label);
+      assert.equal(await workloadLink.evaluate(e=>getComputedStyle(e).outlineStyle),'solid');
+      await Promise.all([page.waitForURL(workload),page.keyboard.press('Enter')]);
+      await page.waitForFunction(()=>document.activeElement?.id==='workload-calculator');
+      assert.equal(await page.locator('html').getAttribute('lang'),lang);
+      assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'),workloadDoc);
+      assert.deepEqual(await page.locator('input').evaluateAll(els=>els.map(e=>e.value)),['45','6','5']);
+      assert.equal(await page.locator('#out').innerText(),'');
+      assert.equal(await page.locator('form').count(),0);
+      assert.equal(await page.locator('#triage-evidence-link').getAttribute('href'),triage);
+      assert.equal(await page.locator('#triage-evidence-link').getAttribute('hreflang'),lang);
+      assert.deepEqual(workloadVisits,[['GET',workloadDoc]]);
+      await page.goBack();
+      assert.equal(page.url(),triage);
+      assert.equal(await page.locator('.example p').first().innerText(),scenario);
+      assert.equal(await page.locator('form,input,select,textarea,button,script,iframe').count(),0);
+      console.log(lang+' '+width+'px: native workload link, blank results, reciprocal triage URL and Back passed');
       await page.close();
     }
   } finally {
@@ -258,6 +321,14 @@ const files = Object.fromEntries(names.map(name => [name,fs.readFileSync(path.jo
 checkPlansStatic(files);
 checkDeadlineStatic(files);
 checkSentinelStatic(files);
+checkWorkloadStatic(files);
+const staleWorkload=files['index-pt-br.html'].replace(workloadURL('pt-BR'),workloadURL('en'));
+assert.notEqual(staleWorkload,files['index-pt-br.html']);
+assert.throws(()=>checkWorkloadStatic({...files,'index-pt-br.html':staleWorkload}));
+const staleClaim=files['index.html'].replace(workloadContracts.en.label,'Predict SLA breaches before they happen');
+assert.notEqual(staleClaim,files['index.html']);
+assert.throws(()=>checkWorkloadStatic({...files,'index.html':staleClaim}));
+console.log('Wrong native workload route and unsupported prediction claim mutations rejected');
 // Mutations must fail even when the total substring count would have matched.
 const transferredLanguage=files['index.html']
   .replace('href="https://ziontechgroup.com/cs-escalation-radar/" lang="en"','href="https://ziontechgroup.com/cs-escalation-radar/"')

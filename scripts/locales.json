@@ -20,7 +20,8 @@
         "Explore online Discovery"
       ],
       "deadlineExample": "After confirming the service clock in the agreement, review the illustrative ticket deadline calculation",
-      "sentinelLabel": "Zion AI Ticket Sentinel: practise triage with sample values"
+      "sentinelLabel": "Zion AI Ticket Sentinel: practise triage with sample values",
+      "workloadLabel": "Illustrative SLA workload check: no breach prediction or SLA guarantee"
     },
     "pt-BR": {
       "route": "pt-br",
@@ -42,7 +43,8 @@
         "Explorar o Discovery online"
       ],
       "deadlineExample": "Depois de confirmar a regra de contagem do prazo no contrato, veja o cálculo ilustrativo de prazo do chamado",
-      "sentinelLabel": "Zion AI Ticket Sentinel: pratique a triagem com valores fictícios"
+      "sentinelLabel": "Zion AI Ticket Sentinel: pratique a triagem com valores fictícios",
+      "workloadLabel": "Verificação ilustrativa da carga de SLA: não prevê violações nem garante SLA"
     },
     "es": {
       "route": "es",
@@ -64,7 +66,8 @@
         "Explorar Discovery en línea"
       ],
       "deadlineExample": "Tras confirmar cómo se computa el plazo en el contrato, consulta el cálculo ilustrativo del plazo de un ticket",
-      "sentinelLabel": "Zion AI Ticket Sentinel: practica el triaje con valores de ejemplo"
+      "sentinelLabel": "Zion AI Ticket Sentinel: practica el triaje con valores de ejemplo",
+      "workloadLabel": "Comprobación ilustrativa de carga de SLA: no predice incumplimientos ni garantiza el SLA"
     },
     "fr": {
       "route": "fr",
@@ -86,7 +89,8 @@
         "Découvrir le parcours Discovery en ligne"
       ],
       "deadlineExample": "Après avoir confirmé la règle de décompte prévue au contrat, consultez le calcul illustratif du délai du ticket",
-      "sentinelLabel": "Zion AI Ticket Sentinel : exercez-vous au tri avec des valeurs fictives"
+      "sentinelLabel": "Zion AI Ticket Sentinel : exercez-vous au tri avec des valeurs fictives",
+      "workloadLabel": "Estimation illustrative de la charge SLA : ni prédiction de manquement ni garantie de SLA"
     },
     "de": {
       "route": "de",
@@ -108,7 +112,8 @@
         "Online-Discovery ansehen"
       ],
       "deadlineExample": "Prüfen Sie zuerst die vertraglich vereinbarte Zeitmessung und sehen Sie sich dann die beispielhafte Fristberechnung an",
-      "sentinelLabel": "Zion AI Ticket Sentinel: Ersteinstufung mit Beispielwerten üben"
+      "sentinelLabel": "Zion AI Ticket Sentinel: Ersteinstufung mit Beispielwerten üben",
+      "workloadLabel": "Beispielhafter SLA-Auslastungscheck: keine Verstoßprognose oder SLA-Garantie"
     }
   },
   "links": [
