@@ -55,6 +55,27 @@ function checkDeadlineStatic(files){
  }
  console.log('Five native illustrative SLA deadline links after the evidence checklist passed');
 }
+const sentinelLabels={"en":"Zion AI Ticket Sentinel: practise triage with sample values","pt-BR":"Zion AI Ticket Sentinel: pratique a triagem com valores fictícios","es":"Zion AI Ticket Sentinel: practica el triaje con valores de ejemplo","fr":"Zion AI Ticket Sentinel : exercez-vous au tri avec des valeurs fictives","de":"Zion AI Ticket Sentinel: Ersteinstufung mit Beispielwerten üben"};
+const sentinelURL=lang=>'https://ziontechgroup.com/zion-ai-ticket-sentinel/'+(lang==='en'?'':(lang==='pt-BR'?'pt':lang)+'/')+'#triage';
+const otherRefs=['support-copilot-ai','cs-escalation-radar','zion-ai-dispatch-orchestrator','sla-breach-predictor','support-deflection-analyzer','knowledge-base-gen','help-center-optimizer'];
+function checkSentinelStatic(files){
+ for(const [lang,{file}] of Object.entries(plansContracts)){
+  const html=files[file];
+  const section=html.match(/<section><h2>[\s\S]*?<\/section>/)[0];
+  const links=[...section.matchAll(/<a id="sentinel-related" href="([^"]+)" hreflang="([^"]+)">([^<]+)<\/a>/g)];
+  assert.deepEqual(links.map(([,href,language,label])=>[href,language,label]),[[sentinelURL(lang),lang,sentinelLabels[lang]]],lang);
+  assert.equal((html.match(/id="sentinel-related"/g)||[]).length,1,lang);
+  const expected=otherRefs.map(name=>'https://ziontechgroup.com/'+name+'/');
+  expected.splice(2,0,sentinelURL(lang));
+  assert.deepEqual([...section.matchAll(/<a[^>]+href="([^"]+)"/g)].map(m=>m[1]),expected,lang);
+  const englishLinks=[...section.matchAll(/<a\s+href="([^"]+)"\s+lang="en">/g)].map(m=>m[1]);
+  assert.deepEqual(englishLinks,otherRefs.map(name=>'https://ziontechgroup.com/'+name+'/'),lang);
+  assert.equal((section.match(/\slang="en"/g)||[]).length,7,lang);
+  const sentinelAttrs=section.match(/<a id="sentinel-related"([^>]*)>/)[1];
+  assert.equal(/\slang=/.test(sentinelAttrs),false,lang);
+ }
+ console.log('Five native Ticket Sentinel links and unchanged related-resource order passed');
+}
 async function check(files, chromium, launchOptions = {}) {
   const assert = require('node:assert/strict');
   const origin = 'https://ziontechgroup.com';
@@ -80,6 +101,10 @@ async function check(files, chromium, launchOptions = {}) {
         if (u.pathname.startsWith(prefix)) {
           const name = u.pathname.slice(prefix.length) || 'index.html';
           if (files[name]) return route.fulfill({contentType:'text/html; charset=utf-8',body:files[name]});
+        }
+        if (u.href === sentinelURL(lang).split('#')[0]) {
+          if(route.request().method()!=='GET')return route.abort();
+          return route.fulfill({contentType:'text/html; charset=utf-8',body:'<!doctype html><html lang="'+lang+'"><head><link rel="canonical" href="'+u.href+'"></head><main><form method="dialog" id="triage" tabindex="-1"><h1>Ticket Sentinel fixture</h1><select name="impact"><option>0</option><option selected>1</option></select><select name="workaround"><option>0</option><option selected>1</option></select><input name="target" value="30"><input name="elapsed" value="25"><div id="out"></div></form></main></html>'});
         }
         if (u.href === dispatch.split('#')[0]) {
           return route.fulfill({contentType:'text/html; charset=utf-8',body:'<!doctype html><html lang="'+lang+'"><main><h1 id="dispatch-example" tabindex="-1">Dispatch qualification fixture</h1><a id="triage-scope-link" href="'+triage+'">Ticket triage fixture</a></main></html>'});
@@ -193,6 +218,35 @@ async function check(files, chromium, launchOptions = {}) {
       assert.equal(await page.locator('html').getAttribute('lang'),lang);
       assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'),deadline.split('#')[0]);
       console.log(lang+' '+width+'px: native illustrative deadline guide keyboard and main focus passed');
+      await page.goBack();
+      await page.goto(triage);
+      await page.waitForFunction(() => document.activeElement?.id === 'triage-example');
+      for(const id of ['visit-checklist','sla-deadline-guide','directory-return','dispatch-qualification-example']){
+        await page.keyboard.press('Tab');
+        assert.equal(await page.locator(':focus').getAttribute('id'),id);
+      }
+      for(const name of otherRefs.slice(0,2)){
+        await page.keyboard.press('Tab');
+        assert.equal(await page.locator(':focus').getAttribute('href'),origin+'/'+name+'/');
+      }
+      await page.keyboard.press('Tab');
+      const sentinel=page.locator('#sentinel-related:focus');
+      assert.equal(await sentinel.count(),1);
+      assert.equal(await sentinel.getAttribute('href'),sentinelURL(lang));
+      assert.equal(await sentinel.getAttribute('hreflang'),lang);
+      assert.equal(await sentinel.innerText(),sentinelLabels[lang]);
+      assert.equal(await sentinel.evaluate(e=>getComputedStyle(e).outlineStyle),'solid');
+      await Promise.all([page.waitForURL(sentinelURL(lang)),page.keyboard.press('Enter')]);
+      await page.waitForFunction(()=>document.activeElement?.id==='triage');
+      assert.equal(await page.locator('html').getAttribute('lang'),lang);
+      assert.equal(await page.locator('link[rel=canonical]').getAttribute('href'),sentinelURL(lang).split('#')[0]);
+      assert.deepEqual(await page.locator('#triage select,#triage input').evaluateAll(els=>els.map(e=>e.tagName==='SELECT'?e.selectedIndex:e.value)),[1,1,'30','25']);
+      assert.equal(await page.locator('#out').innerText(),'');
+      await page.goBack();
+      assert.equal(page.url(),triage);
+      assert.equal(await page.locator('.example p').first().innerText(),scenario);
+      assert.equal(await page.locator('form,input,select,textarea,button,script,iframe').count(),0);
+      console.log(lang+' '+width+'px: native Ticket Sentinel keyboard and Back passed');
       await page.close();
     }
   } finally {
@@ -203,6 +257,22 @@ const names = ['index.html','index-pt-br.html','index-es.html','index-fr.html','
 const files = Object.fromEntries(names.map(name => [name,fs.readFileSync(path.join(__dirname,'..',name),'utf8')]));
 checkPlansStatic(files);
 checkDeadlineStatic(files);
+checkSentinelStatic(files);
+// Mutations must fail even when the total substring count would have matched.
+const transferredLanguage=files['index.html']
+  .replace('href="https://ziontechgroup.com/cs-escalation-radar/" lang="en"','href="https://ziontechgroup.com/cs-escalation-radar/"')
+  .replace('<a id="sentinel-related"','<a id="sentinel-related" lang="en"');
+assert.notEqual(transferredLanguage,files['index.html']);
+assert.throws(()=>checkSentinelStatic({...files,'index.html':transferredLanguage}));
+const missingEnglishLanguage=files['index.html']
+  .replace('href="https://ziontechgroup.com/cs-escalation-radar/" lang="en"','href="https://ziontechgroup.com/cs-escalation-radar/"');
+assert.notEqual(missingEnglishLanguage,files['index.html']);
+assert.throws(()=>checkSentinelStatic({...files,'index.html':missingEnglishLanguage}));
+const wrongSentinelLanguage=files['index-pt-br.html']
+  .replace('href="https://ziontechgroup.com/zion-ai-ticket-sentinel/pt/#triage" hreflang="pt-BR"','href="https://ziontechgroup.com/zion-ai-ticket-sentinel/pt/#triage" hreflang="en"');
+assert.notEqual(wrongSentinelLanguage,files['index-pt-br.html']);
+assert.throws(()=>checkSentinelStatic({...files,'index-pt-br.html':wrongSentinelLanguage}));
+console.log('Three related-link language mutation regressions rejected');
 if(!process.argv.includes('--static-only')){
  const { chromium }=require('playwright');
  check(files,chromium).catch(e=>{console.error(e);process.exitCode=1;});
