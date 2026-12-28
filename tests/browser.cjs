@@ -57,7 +57,7 @@ function checkDeadlineStatic(files){
 }
 const sentinelLabels={"en":"Zion AI Ticket Sentinel: practise triage with sample values","pt-BR":"Zion AI Ticket Sentinel: pratique a triagem com valores fictícios","es":"Zion AI Ticket Sentinel: practica el triaje con valores de ejemplo","fr":"Zion AI Ticket Sentinel : exercez-vous au tri avec des valeurs fictives","de":"Zion AI Ticket Sentinel: Ersteinstufung mit Beispielwerten üben"};
 const sentinelURL=lang=>'https://ziontechgroup.com/zion-ai-ticket-sentinel/'+(lang==='en'?'':(lang==='pt-BR'?'pt':lang)+'/')+'#triage';
-const otherRefs=['support-copilot-ai','cs-escalation-radar','zion-ai-dispatch-orchestrator','support-deflection-analyzer','knowledge-base-gen','help-center-optimizer'];
+const otherRefs=['support-copilot-ai','cs-escalation-radar','zion-ai-dispatch-orchestrator','support-deflection-analyzer','help-center-optimizer'];
 const workloadContracts={
   "en": {
     "href": "https://ziontechgroup.com/sla-risk-forecaster/#workload-calculator",
@@ -80,6 +80,38 @@ const workloadContracts={
     "label": "Beispielhafter SLA-Auslastungscheck: keine Verstoßprognose oder SLA-Garantie"
   }
 };
+const kbContracts={
+  "en": [
+    "Knowledge Base Copilot: compare fictional snippets locally",
+    "Fictional example: one snippet describes a workstation offline, another a site offline. Searching for the shared word “offline” displays the first snippet with an illustrative score of 70%; reversing the snippet order changes which is displayed, with the same score. This is a literal match, not confidence, proof of asset identity, impact, severity or a solution. Confirm the asset and impact with the assigned reviewer before relying on an excerpt. Use only fictional or public snippets; no ticket data is transferred and no article or ticket is created or updated."
+  ],
+  "pt-BR": [
+    "Knowledge Base Copilot: compare trechos fictícios localmente",
+    "Exemplo fictício: um trecho descreve uma estação de trabalho offline e outro, um local offline. Buscar a palavra comum “offline” exibe o primeiro trecho com índice ilustrativo de 70%; inverter a ordem dos trechos muda qual é exibido, com o mesmo índice. É uma correspondência literal, não confiança nem prova da identidade do ativo, impacto, gravidade ou solução. Confirme ativo e impacto com o responsável pela revisão antes de usar um trecho. Use apenas trechos fictícios ou públicos; nenhum dado de chamado é transferido e nenhum artigo ou chamado é criado ou atualizado."
+  ],
+  "es": [
+    "Knowledge Base Copilot: compara fragmentos ficticios en local",
+    "Ejemplo ficticio: un fragmento describe una estación de trabajo offline y otro, un sitio offline. Buscar la palabra común «offline» muestra el primer fragmento con un índice ilustrativo del 70%; invertir el orden de los fragmentos cambia cuál se muestra, con el mismo índice. Es una coincidencia literal, no confianza ni prueba de identidad del activo, impacto, gravedad o solución. Confirma el activo y el impacto con la persona encargada de revisar antes de usar un fragmento. Utiliza solo fragmentos ficticios o públicos; no se transfieren datos de tickets ni se crean o actualizan artículos o tickets."
+  ],
+  "fr": [
+    "Knowledge Base Copilot : comparer des extraits fictifs localement",
+    "Exemple fictif : un extrait décrit un poste de travail offline et un autre un site offline. La recherche du mot commun « offline » affiche le premier extrait avec un score illustratif de 70 % ; inverser l’ordre des extraits change celui affiché, avec le même score. Il s’agit d’une correspondance littérale, non d’un indice de confiance ni d’une preuve de l’identité de l’actif, de l’impact, de la gravité ou d’une solution. Confirmez l’actif et l’impact avec la personne chargée de la revue avant d’utiliser un extrait. Utilisez uniquement des extraits fictifs ou publics ; aucune donnée de ticket n’est transférée et aucun article ou ticket n’est créé ni mis à jour."
+  ],
+  "de": [
+    "Knowledge Base Copilot: fiktive Textausschnitte lokal vergleichen",
+    "Fiktives Beispiel: Ein Ausschnitt beschreibt einen Arbeitsplatzrechner offline, ein anderer einen Standort offline. Die Suche nach dem gemeinsamen Wort „offline“ zeigt den ersten Ausschnitt mit einem beispielhaften Trefferwert von 70 %; wird die Reihenfolge umgekehrt, ändert sich der angezeigte Ausschnitt bei gleichem Wert. Das ist eine wörtliche Übereinstimmung, kein Vertrauenswert und kein Nachweis für die Geräteidentität, Auswirkung, Schwere oder eine Lösung. Bestätigen Sie Gerät und Auswirkung mit der zuständigen prüfenden Person, bevor Sie einen Ausschnitt verwenden. Nutzen Sie nur fiktive oder öffentliche Ausschnitte; es werden keine Ticketdaten übertragen und keine Artikel oder Tickets erstellt oder aktualisiert."
+  ]
+};
+const kbURL=lang=>'https://ziontechgroup.com/knowledge-base-copilot/'+(lang==='en'?'':'index-'+lang.toLowerCase()+'.html')+'#snippet-check';
+function checkKb(files){
+ for(const [lang,{file}] of Object.entries(plansContracts)){
+  const html=files[file],section=html.match(/<section><h2>[\s\S]*?<\/section>/)[0], [label,note]=kbContracts[lang];
+  assert.ok(!html.includes('https://ziontechgroup.com/knowledge-base-gen/'),lang);
+  assert.deepEqual([...section.matchAll(/<a id="kb-evidence-link" href="([^"]+)" lang="([^"]+)" hreflang="([^"]+)" aria-describedby="([^"]+)">([^<]+)<\/a>/g)].map(m=>m.slice(1)),[[kbURL(lang),lang,lang,'kb-evidence-note',label]],lang);
+  assert.ok(section.includes('<p id="kb-evidence-note">'+note+'</p>'),lang);
+  assert.equal((html.match(/<a\b/g)||[]).length,21,lang);
+ }
+}
 function workloadURL(lang){return workloadContracts[lang].href;}
 function checkSentinelStatic(files){
  for(const [lang,{file}] of Object.entries(plansContracts)){
@@ -91,14 +123,15 @@ function checkSentinelStatic(files){
   const expected=otherRefs.map(name=>'https://ziontechgroup.com/'+name+'/');
   expected.splice(2,0,sentinelURL(lang));
   expected.splice(4,0,workloadURL(lang));
+  expected.splice(6,0,kbURL(lang));
   assert.deepEqual([...section.matchAll(/<a[^>]+href="([^"]+)"/g)].map(m=>m[1]),expected,lang);
   const englishLinks=[...section.matchAll(/<a\s+href="([^"]+)"\s+lang="en">/g)].map(m=>m[1]);
   assert.deepEqual(englishLinks,otherRefs.map(name=>'https://ziontechgroup.com/'+name+'/'),lang);
-  assert.equal((section.match(/\slang="en"/g)||[]).length,6,lang);
+  assert.equal((section.match(/\slang="en"/g)||[]).length,lang==="en"?6:5,lang);
   const sentinelAttrs=section.match(/<a id="sentinel-related"([^>]*)>/)[1];
   assert.equal(/\slang=/.test(sentinelAttrs),false,lang);
  }
- console.log('Five native Ticket Sentinel links, native workload slot and six other English resources in the original order passed');
+ console.log('Five native Ticket Sentinel links, native workload and KB slots and five other English resources in the original order passed');
 }
 function checkWorkloadStatic(files){
  for(const [lang,{file}] of Object.entries(plansContracts)){
@@ -132,6 +165,7 @@ async function check(files, chromium, launchOptions = {}) {
       const plans=plansContracts[lang];
       const triage = href(suffix) + '#triage-example';
       const workload=workloadURL(lang), workloadDoc=workload.split('#')[0], workloadVisits=[];
+      const kb=kbURL(lang),kbDoc=kb.split('#')[0],kbVisits=[];
       await page.route('**/*', route => {
         const u = new URL(route.request().url());
         if (u.origin !== origin) return route.abort();
@@ -146,6 +180,10 @@ async function check(files, chromium, launchOptions = {}) {
         if (u.href === workloadDoc && route.request().method()==='GET') {
           workloadVisits.push(['GET',u.href]);
           return route.fulfill({contentType:'text/html; charset=utf-8',body:'<!doctype html><html lang="'+lang+'"><head><link rel="canonical" href="'+u.href+'"></head><main><h2 id="workload-calculator" tabindex="-1">Illustrative workload fixture</h2><input type="number" value="45"><input type="number" value="6"><input type="number" value="5"><button type="button">Forecast</button><div id="out" role="status"></div><a id="triage-evidence-link" href="'+triage+'" hreflang="'+lang+'">Review triage evidence</a></main></html>'});
+        }
+        if(u.href===kbDoc&&route.request().method()==='GET'&&route.request().postData()===null){
+          kbVisits.push(['GET',u.href,route.request().postData()]);
+          return route.fulfill({contentType:'text/html;charset=utf-8',body:'<!doctype html><html lang="'+lang+'"><main><section><h2 id="snippet-check" tabindex="-1">Literal snippet check fixture</h2><textarea id="kb"></textarea><input id="q" type="text"><button id="ask" type="button">Check excerpt</button><div id="out" role="status"></div></section></main></html>'});
         }
         if (u.href === dispatch.split('#')[0]) {
           return route.fulfill({contentType:'text/html; charset=utf-8',body:'<!doctype html><html lang="'+lang+'"><main><h1 id="dispatch-example" tabindex="-1">Dispatch qualification fixture</h1><a id="triage-scope-link" href="'+triage+'">Ticket triage fixture</a></main></html>'});
@@ -310,6 +348,28 @@ async function check(files, chromium, launchOptions = {}) {
       assert.equal(await page.locator('.example p').first().innerText(),scenario);
       assert.equal(await page.locator('form,input,select,textarea,button,script,iframe').count(),0);
       console.log(lang+' '+width+'px: native workload link, blank results, reciprocal triage URL and Back passed');
+      const kbLink=page.locator('#kb-evidence-link');
+      assert.equal(await kbLink.getAttribute('href'),kb);
+      assert.equal(await kbLink.getAttribute('lang'),lang);
+      assert.equal(await kbLink.getAttribute('hreflang'),lang);
+      assert.equal(await kbLink.getAttribute('aria-describedby'),'kb-evidence-note');
+      assert.equal(await kbLink.innerText(),kbContracts[lang][0]);
+      assert.equal(await page.locator('#kb-evidence-note').innerText(),kbContracts[lang][1]);
+      await page.locator('main a[href="'+origin+'/support-deflection-analyzer/"]').press('Tab');
+      assert.equal(await page.locator(':focus').getAttribute('id'),'kb-evidence-link');
+      assert.equal(await kbLink.evaluate(e=>getComputedStyle(e).outlineStyle),'solid');
+      await Promise.all([page.waitForURL(kb),page.keyboard.press('Enter')]);
+      await page.waitForFunction(()=>document.activeElement?.id==='snippet-check');
+      assert.equal(await page.locator('html').getAttribute('lang'),lang);
+      assert.deepEqual(await page.locator('#kb,#q').evaluateAll(els=>els.map(e=>e.value)),['','']);
+      assert.equal(await page.locator('#out').innerText(),'');
+      assert.equal(await page.locator('form').count(),0);
+      assert.deepEqual(kbVisits,[['GET',kbDoc,null]]);
+      await page.goBack();
+      assert.equal(page.url(),triage);
+      assert.equal(await page.locator('.example p').first().innerText(),scenario);
+      assert.equal(await page.locator('form,input,select,textarea,button,script,iframe').count(),0);
+      console.log(lang+' '+width+'px: native literal KB evidence GET-only, blank inputs and Back passed');
       await page.close();
     }
   } finally {
@@ -322,6 +382,11 @@ checkPlansStatic(files);
 checkDeadlineStatic(files);
 checkSentinelStatic(files);
 checkWorkloadStatic(files);
+checkKb(files);
+assert.throws(()=>checkKb({...files,'index-pt-br.html':files['index-pt-br.html'].replace(kbURL('pt-BR'),kbURL('en'))}));
+assert.throws(()=>checkKb({...files,'index.html':files['index.html'].replace('70%','100%')}));
+assert.throws(()=>checkKb({...files,'index-de.html':files['index-de.html'].replace('aria-describedby="kb-evidence-note"','aria-describedby="missing"')}));
+console.log('Five native literal KB evidence contracts and three mutants rejected');
 const staleWorkload=files['index-pt-br.html'].replace(workloadURL('pt-BR'),workloadURL('en'));
 assert.notEqual(staleWorkload,files['index-pt-br.html']);
 assert.throws(()=>checkWorkloadStatic({...files,'index-pt-br.html':staleWorkload}));
