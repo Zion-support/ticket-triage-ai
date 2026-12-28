@@ -68,7 +68,11 @@ function checkSentinelStatic(files){
   const expected=otherRefs.map(name=>'https://ziontechgroup.com/'+name+'/');
   expected.splice(2,0,sentinelURL(lang));
   assert.deepEqual([...section.matchAll(/<a[^>]+href="([^"]+)"/g)].map(m=>m[1]),expected,lang);
-  assert.equal((section.match(/lang="en"/g)||[]).length,7+(lang==='en'?1:0),lang);
+  const englishLinks=[...section.matchAll(/<a\s+href="([^"]+)"\s+lang="en">/g)].map(m=>m[1]);
+  assert.deepEqual(englishLinks,otherRefs.map(name=>'https://ziontechgroup.com/'+name+'/'),lang);
+  assert.equal((section.match(/\slang="en"/g)||[]).length,7,lang);
+  const sentinelAttrs=section.match(/<a id="sentinel-related"([^>]*)>/)[1];
+  assert.equal(/\slang=/.test(sentinelAttrs),false,lang);
  }
  console.log('Five native Ticket Sentinel links and unchanged related-resource order passed');
 }
@@ -254,6 +258,21 @@ const files = Object.fromEntries(names.map(name => [name,fs.readFileSync(path.jo
 checkPlansStatic(files);
 checkDeadlineStatic(files);
 checkSentinelStatic(files);
+// Mutations must fail even when the total substring count would have matched.
+const transferredLanguage=files['index.html']
+  .replace('href="https://ziontechgroup.com/cs-escalation-radar/" lang="en"','href="https://ziontechgroup.com/cs-escalation-radar/"')
+  .replace('<a id="sentinel-related"','<a id="sentinel-related" lang="en"');
+assert.notEqual(transferredLanguage,files['index.html']);
+assert.throws(()=>checkSentinelStatic({...files,'index.html':transferredLanguage}));
+const missingEnglishLanguage=files['index.html']
+  .replace('href="https://ziontechgroup.com/cs-escalation-radar/" lang="en"','href="https://ziontechgroup.com/cs-escalation-radar/"');
+assert.notEqual(missingEnglishLanguage,files['index.html']);
+assert.throws(()=>checkSentinelStatic({...files,'index.html':missingEnglishLanguage}));
+const wrongSentinelLanguage=files['index-pt-br.html']
+  .replace('href="https://ziontechgroup.com/zion-ai-ticket-sentinel/pt/#triage" hreflang="pt-BR"','href="https://ziontechgroup.com/zion-ai-ticket-sentinel/pt/#triage" hreflang="en"');
+assert.notEqual(wrongSentinelLanguage,files['index-pt-br.html']);
+assert.throws(()=>checkSentinelStatic({...files,'index-pt-br.html':wrongSentinelLanguage}));
+console.log('Three related-link language mutation regressions rejected');
 if(!process.argv.includes('--static-only')){
  const { chromium }=require('playwright');
  check(files,chromium).catch(e=>{console.error(e);process.exitCode=1;});
