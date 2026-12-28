@@ -19,7 +19,8 @@
         "View plans and pricing (English)",
         "Explore online Discovery"
       ],
-      "deadlineExample": "After confirming the service clock in the agreement, review the illustrative ticket deadline calculation"
+      "deadlineExample": "After confirming the service clock in the agreement, review the illustrative ticket deadline calculation",
+      "sentinelLabel": "Zion AI Ticket Sentinel: practise triage with sample values"
     },
     "pt-BR": {
       "route": "pt-br",
@@ -40,7 +41,8 @@
         "Ver planos e preços",
         "Explorar o Discovery online"
       ],
-      "deadlineExample": "Depois de confirmar a regra de contagem do prazo no contrato, veja o cálculo ilustrativo de prazo do chamado"
+      "deadlineExample": "Depois de confirmar a regra de contagem do prazo no contrato, veja o cálculo ilustrativo de prazo do chamado",
+      "sentinelLabel": "Zion AI Ticket Sentinel: pratique a triagem com valores fictícios"
     },
     "es": {
       "route": "es",
@@ -61,7 +63,8 @@
         "Ver planes y precios (en inglés)",
         "Explorar Discovery en línea"
       ],
-      "deadlineExample": "Tras confirmar cómo se computa el plazo en el contrato, consulta el cálculo ilustrativo del plazo de un ticket"
+      "deadlineExample": "Tras confirmar cómo se computa el plazo en el contrato, consulta el cálculo ilustrativo del plazo de un ticket",
+      "sentinelLabel": "Zion AI Ticket Sentinel: practica el triaje con valores de ejemplo"
     },
     "fr": {
       "route": "fr",
@@ -82,7 +85,8 @@
         "Voir les offres et tarifs (en anglais)",
         "Découvrir le parcours Discovery en ligne"
       ],
-      "deadlineExample": "Après avoir confirmé la règle de décompte prévue au contrat, consultez le calcul illustratif du délai du ticket"
+      "deadlineExample": "Après avoir confirmé la règle de décompte prévue au contrat, consultez le calcul illustratif du délai du ticket",
+      "sentinelLabel": "Zion AI Ticket Sentinel : exercez-vous au tri avec des valeurs fictives"
     },
     "de": {
       "route": "de",
@@ -103,7 +107,8 @@
         "Tarife und Preise (auf Englisch)",
         "Online-Discovery ansehen"
       ],
-      "deadlineExample": "Prüfen Sie zuerst die vertraglich vereinbarte Zeitmessung und sehen Sie sich dann die beispielhafte Fristberechnung an"
+      "deadlineExample": "Prüfen Sie zuerst die vertraglich vereinbarte Zeitmessung und sehen Sie sich dann die beispielhafte Fristberechnung an",
+      "sentinelLabel": "Zion AI Ticket Sentinel: Ersteinstufung mit Beispielwerten üben"
     }
   },
   "links": [
