@@ -26,6 +26,8 @@ function render(lang, loc) {
     ? '<li><a id="sentinel-related" href="' + url + (loc.route ? loc.directory + '/' : '') + '#triage" hreflang="' + lang + '">' + escape(loc.sentinelLabel) + '</a></li>'
     : url === host + '/sla-breach-predictor/'
       ? '<li><a id="sla-workload-related" href="' + host + '/sla-risk-forecaster/' + slug(loc) + '#workload-calculator" hreflang="' + lang + '">' + escape(loc.workloadLabel) + '</a></li>'
+      : url === host + '/knowledge-base-copilot/'
+      ? '<li><a id="kb-evidence-link" href="' + url + slug(loc) + '#snippet-check" lang="' + lang + '" hreflang="' + lang + '" aria-describedby="kb-evidence-note">' + escape(loc.kbLabel) + '</a><p id="kb-evidence-note">' + escape(loc.kbNote) + '</p></li>'
       : '<li><a href="' + url + '" lang="en">' + escape(label) + '</a></li>');
   return [
     '<!doctype html>', '<html lang="' + lang + '">', '<head>', '<meta charset="utf-8">',
